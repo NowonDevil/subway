@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>써브웨이 취향·예산별 주문기</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: #f4f7f4;
+      color: #18221b;
+    }
+    input[type="range"] {
+      accent-color: #007a33;
+    }
+    .step-badge {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="min-h-screen overflow-x-hidden antialiased">
+  <!-- 상단 헤더 -->
+  <header class="bg-[#006233] text-white shadow-sm sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#FFC600] text-[#004d28] font-extrabold text-lg shrink-0">S</span>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">써브웨이 취향 주문기</h1>
+          <p class="text-xs text-emerald-100/90 truncate">취향과 예산만 고르면 매장 주문 순서가 바로 뜹니다</p>
+        </div>
+      </div>
+      <!-- 매장가 / 배달가 토글 -->
+      <div class="flex items-center bg-[#004b27] rounded-full p-1 shrink-0" role="group" aria-label="가격 기준 선택">
+        <button id="modeStoreBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-bold transition bg-[#FFC600] text-[#004d28]">
+          매장가
+        </button>
+        <button id="modeDeliveryBtn" type="button" class="px-3 py-1.5 rounded-full text-xs font-bold transition text-emerald-100 hover:text-white">
+          배달가
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-5 space-y-5">
+    <!-- 필터 패널 -->
+    <section class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-5 space-y-5">
+      <!-- 1. 취향 선택 -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-[#007a33]"></span>
+            1. 원하는 취향을 고르세요
+          </h2>
+          <button id="resetAllBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-[#006233] underline underline-offset-2">
+            전체 초기화
+          </button>
+        </div>
+        <div id="flavorButtons" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- 2. 예산 & 옵션 -->
+      <div class="pt-4 border-t border-slate-100 space-y-3.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-[#FFC600]"></span>
+            2. 최대 예산을 선택하세요
+          </h2>
+          <span id="budgetReadout" class="text-sm font-extrabold text-[#006233] bg-emerald-50 px-3 py-1 rounded-full">
+            전체 (최대 51,000원)
+          </span>
+        </div>
+
+        <!-- 빠른 예산 버튼 -->
+        <div id="budgetButtons" class="flex flex-wrap gap-2"></div>
+
+        <!-- 예산 슬라이더 -->
+        <div class="px-1">
+          <input id="budgetSlider" type="range" min="4300" max="51000" step="500" value="51000" class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer" aria-label="최대 예산 슬라이더" />
+          <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-medium">
+            <span>4,300원</span>
+            <span>15,000원</span>
+            <span>30,000원</span>
+            <span>51,000원</span>
+          </div>
+        </div>
+
+        <!-- 사이즈 & 정렬 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-1.5" id="sizeButtons"></div>
+          <div class="flex items-center gap-1.5">
+            <label for="sortSelect" class="text-xs font-semibold text-slate-500">정렬</label>
+            <select id="sortSelect" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#007a33]">
+              <option value="priceAsc">낮은 가격순</option>
+              <option value="priceDesc">높은 가격순</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 결과 요약 바 -->
+    <div class="flex items-center justify-between px-1">
+      <p id="resultSummary" class="text-sm font-bold text-slate-700"></p>
+      <p id="priceModeNote" class="text-xs text-slate-500">매장 방문포장/식사 기준</p>
+    </div>
+
+    <!-- 결과 카드 리스트 -->
+    <section id="cardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+
+    <!-- 빈 결과 안내 -->
+    <section id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">
+      <p class="text-base font-bold text-slate-700">선택한 예산과 조건에 맞는 조합이 없습니다.</p>
+      <p class="text-xs text-slate-500">예산 슬라이더를 조금 올리거나 사이즈/취향 조건을 넓혀보세요.</p>
+      <button id="emptyResetBtn" type="button" class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#006233] text-white text-xs font-bold hover:bg-[#004d28]">
+        조건 초기화하기
+      </button>
+    </section>
+  </main>
+
+  <!-- 큰 화면(직원 보여주기) 모달 -->
+  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-[#006233] text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <span id="modalBadge" class="inline-block text-[11px] font-bold bg-[#FFC600] text-[#004d28] px-2.5 py-0.5 rounded-full mb-1"></span>
+          <h3 id="modalTitle" class="text-lg font-extrabold"></h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white text-lg font-bold" aria-label="모달 닫기">
+          ✕
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-3"></div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex gap-2">
+        <button id="modalCopyBtn" type="button" class="flex-1 py-3 rounded-xl bg-[#006233] text-white text-sm font-bold hover:bg-[#004d28]">
+          주문 멘트 복사
+        </button>
+        <button id="modalCloseFooterBtn" type="button" class="px-5 py-3 rounded-xl bg-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-300">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg">
+    주문 멘트가 복사되었습니다!
+  </div>
+
+  <script>
+    const COMBOS = [
+      { id: 1, flavor: "매운 버전", spicy: true, mildSpicy: false, fresh: false, heavy: false, tier: "최저가", size: "15cm", menu: "피자썹", basePrice: 4300, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "슈레드", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬 / 후추" },
+      { id: 2, flavor: "매운 버전", spicy: true, mildSpicy: false, fresh: false, heavy: false, tier: "중가", size: "15cm", menu: "스파이시 이탈리안", basePrice: 7500, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "아메리칸", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬" },
+      { id: 3, flavor: "매운 버전", spicy: true, mildSpicy: false, fresh: false, heavy: false, tier: "고가", size: "15cm", menu: "스파이시 쉬림프", basePrice: 8400, topping: "페퍼로니 + 치즈", toppingPrice: 2900, setType: "단품", setPrice: 0, bread: "화이트", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬 / 후추" },
+      { id: 4, flavor: "매운 버전", spicy: true, mildSpicy: false, fresh: false, heavy: false, tier: "풀세트(15cm)", size: "15cm", menu: "램", basePrice: 13900, topping: "동일미트 + 페퍼로니 + 베이컨 + 치즈", toppingPrice: 7700, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬 / 후추" },
+      { id: 5, flavor: "매운 버전", spicy: true, mildSpicy: false, fresh: false, heavy: false, tier: "풀세트(30cm)", size: "30cm", menu: "램", basePrice: 26200, topping: "동일미트 + 페퍼로니 + 베이컨 + 치즈", toppingPrice: 15400, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬 / 후추" },
+
+      { id: 6, flavor: "매콤한 버전", spicy: false, mildSpicy: true, fresh: false, heavy: false, tier: "최저가", size: "15cm", menu: "피자썹", basePrice: 4300, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "화이트", cheese: "아메리칸", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스위트 칠리" },
+      { id: 7, flavor: "매콤한 버전", spicy: false, mildSpicy: true, fresh: false, heavy: false, tier: "중가", size: "15cm", menu: "치킨 데리야끼", basePrice: 7600, topping: "페퍼로니", toppingPrice: 1400, setType: "단품", setPrice: 0, bread: "허니오트", cheese: "슈레드", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 후추" },
+      { id: 8, flavor: "매콤한 버전", spicy: false, mildSpicy: true, fresh: false, heavy: false, tier: "고가", size: "15cm", menu: "스파이시 쉬림프", basePrice: 8400, topping: "베이컨", toppingPrice: 1600, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레" },
+      { id: 9, flavor: "매콤한 버전", spicy: false, mildSpicy: true, fresh: false, heavy: false, tier: "풀세트(15cm)", size: "15cm", menu: "안창 비프", basePrice: 11100, topping: "동일미트 + 페퍼로니 + 아보카도", toppingPrice: 6100, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스위트 칠리 / 후추" },
+      { id: 10, flavor: "매콤한 버전", spicy: false, mildSpicy: true, fresh: false, heavy: false, tier: "풀세트(30cm)", size: "30cm", menu: "안창 비프", basePrice: 20900, topping: "동일미트 + 페퍼로니 + 아보카도", toppingPrice: 12200, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스위트 칠리 / 후추" },
+
+      { id: 11, flavor: "맵고 상큼", spicy: true, mildSpicy: false, fresh: true, heavy: false, tier: "최저가", size: "15cm", menu: "베지", basePrice: 5200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 + 피클·할라피뇨 많이", sauce: "핫 칠리 / 레드와인식초 / 스위트 어니언" },
+      { id: 12, flavor: "맵고 상큼", spicy: true, mildSpicy: false, fresh: true, heavy: false, tier: "중가", size: "15cm", menu: "로스트 치킨", basePrice: 8000, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 레드와인식초 / 올리브 오일" },
+      { id: 13, flavor: "맵고 상큼", spicy: true, mildSpicy: false, fresh: true, heavy: false, tier: "고가", size: "15cm", menu: "스파이시 쉬림프", basePrice: 8400, topping: "페퍼로니", toppingPrice: 1400, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 스위트 어니언 / 레드와인식초" },
+      { id: 14, flavor: "맵고 상큼", spicy: true, mildSpicy: false, fresh: true, heavy: false, tier: "풀세트(15cm)", size: "15cm", menu: "램 & 후무스", basePrice: 11900, topping: "페퍼로니 + 치즈", toppingPrice: 2900, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 아메리칸", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 치미추리 / 레드와인식초" },
+      { id: 15, flavor: "맵고 상큼", spicy: true, mildSpicy: false, fresh: true, heavy: false, tier: "풀세트(30cm)", size: "30cm", menu: "램 & 후무스", basePrice: 22400, topping: "페퍼로니 + 치즈", toppingPrice: 5800, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 아메리칸", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 치미추리 / 레드와인식초" },
+
+      { id: 16, flavor: "맵고 묵직", spicy: true, mildSpicy: false, fresh: false, heavy: true, tier: "최저가", size: "15cm", menu: "에그마요", basePrice: 6200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "아메리칸", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 랜치 / 후추" },
+      { id: 17, flavor: "맵고 묵직", spicy: true, mildSpicy: false, fresh: false, heavy: true, tier: "중가", size: "15cm", menu: "스테이크 & 치즈", basePrice: 8800, topping: "베이컨", toppingPrice: 1600, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "슈레드", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 마요네즈 / 스모크 바비큐" },
+      { id: 18, flavor: "맵고 묵직", spicy: true, mildSpicy: false, fresh: false, heavy: true, tier: "고가", size: "15cm", menu: "안창 비프", basePrice: 11100, topping: "에그마요 + 베이컨 + 치즈", toppingPrice: 5300, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 랜치" },
+      { id: 19, flavor: "맵고 묵직", spicy: true, mildSpicy: false, fresh: false, heavy: true, tier: "풀세트(15cm)", size: "15cm", menu: "램", basePrice: 13900, topping: "동일미트 + 에그마요 + 베이컨 + 아보카도 + 치즈", toppingPrice: 10000, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 랜치 / 홀스래디쉬" },
+      { id: 20, flavor: "맵고 묵직", spicy: true, mildSpicy: false, fresh: false, heavy: true, tier: "풀세트(30cm)", size: "30cm", menu: "램", basePrice: 26200, topping: "동일미트 + 에그마요 + 베이컨 + 아보카도 + 치즈", toppingPrice: 20000, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 랜치 / 홀스래디쉬" },
+
+      { id: 21, flavor: "매콤 상큼", spicy: false, mildSpicy: true, fresh: true, heavy: false, tier: "최저가", size: "15cm", menu: "베지", basePrice: 5200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "아메리칸", veg: "기본 야채 8종", sauce: "스위트 칠리 / 스위트 어니언 / 레드와인식초" },
+      { id: 22, flavor: "매콤 상큼", spicy: false, mildSpicy: true, fresh: true, heavy: false, tier: "중가", size: "15cm", menu: "써브웨이 클럽", basePrice: 7800, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 스위트 어니언 / 레드와인식초" },
+      { id: 23, flavor: "매콤 상큼", spicy: false, mildSpicy: true, fresh: true, heavy: false, tier: "고가", size: "15cm", menu: "스파이시 쉬림프", basePrice: 8400, topping: "아보카도", toppingPrice: 1500, setType: "단품", setPrice: 0, bread: "허니오트", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 레드와인식초" },
+      { id: 24, flavor: "매콤 상큼", spicy: false, mildSpicy: true, fresh: true, heavy: false, tier: "풀세트(15cm)", size: "15cm", menu: "안창 비프 & 머쉬룸", basePrice: 9200, topping: "페퍼로니 + 아보카도", toppingPrice: 2900, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "허니오트", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 레드와인식초" },
+      { id: 25, flavor: "매콤 상큼", spicy: false, mildSpicy: true, fresh: true, heavy: false, tier: "풀세트(30cm)", size: "30cm", menu: "안창 비프 & 머쉬룸", basePrice: 17400, topping: "페퍼로니 + 아보카도", toppingPrice: 5800, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "허니오트", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 레드와인식초" },
+
+      { id: 26, flavor: "매콤 묵직", spicy: false, mildSpicy: true, fresh: false, heavy: true, tier: "최저가", size: "15cm", menu: "에그마요", basePrice: 6200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "아메리칸", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 랜치" },
+      { id: 27, flavor: "매콤 묵직", spicy: false, mildSpicy: true, fresh: false, heavy: true, tier: "중가", size: "15cm", menu: "풀드포크 바비큐", basePrice: 7900, topping: "베이컨", toppingPrice: 1600, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스모크 바비큐 / 랜치" },
+      { id: 28, flavor: "매콤 묵직", spicy: false, mildSpicy: true, fresh: false, heavy: true, tier: "고가", size: "15cm", menu: "스테이크 & 치즈", basePrice: 8800, topping: "에그마요 + 치즈", toppingPrice: 3700, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "더블 아메리칸", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 마요네즈 / 스모크 바비큐" },
+      { id: 29, flavor: "매콤 묵직", spicy: false, mildSpicy: true, fresh: false, heavy: true, tier: "풀세트(15cm)", size: "15cm", menu: "램", basePrice: 13900, topping: "동일미트 + 에그마요 + 베이컨 + 치즈", toppingPrice: 8500, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스모크 바비큐 / 랜치" },
+      { id: 30, flavor: "매콤 묵직", spicy: false, mildSpicy: true, fresh: false, heavy: true, tier: "풀세트(30cm)", size: "30cm", menu: "램", basePrice: 26200, topping: "동일미트 + 에그마요 + 베이컨 + 치즈", toppingPrice: 17000, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스모크 바비큐 / 랜치" },
+
+      { id: 31, flavor: "상큼 묵직", spicy: false, mildSpicy: false, fresh: true, heavy: true, tier: "최저가", size: "15cm", menu: "에그마요", basePrice: 6200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "허니오트", cheese: "아메리칸", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "허니 머스타드 / 스위트 어니언 / 레드와인식초" },
+      { id: 32, flavor: "상큼 묵직", spicy: false, mildSpicy: false, fresh: true, heavy: true, tier: "중가", size: "15cm", menu: "치킨 베이컨 아보카도", basePrice: 8500, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "모차렐라", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "랜치 / 스위트 어니언 / 레드와인식초" },
+      { id: 33, flavor: "상큼 묵직", spicy: false, mildSpicy: false, fresh: true, heavy: true, tier: "고가", size: "15cm", menu: "잠봉 플러스", basePrice: 8900, topping: "아보카도", toppingPrice: 1500, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "슈레드", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "허니 머스타드 / 마요네즈 / 레드와인식초" },
+      { id: 34, flavor: "상큼 묵직", spicy: false, mildSpicy: false, fresh: true, heavy: true, tier: "풀세트(15cm)", size: "15cm", menu: "램 & 후무스", basePrice: 11900, topping: "에그마요 + 아보카도 + 치즈", toppingPrice: 5200, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 슈레드", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "치미추리 / 마요네즈 / 레드와인식초" },
+      { id: 35, flavor: "상큼 묵직", spicy: false, mildSpicy: false, fresh: true, heavy: true, tier: "풀세트(30cm)", size: "30cm", menu: "램 & 후무스", basePrice: 22400, topping: "에그마요 + 아보카도 + 치즈", toppingPrice: 10400, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 슈레드", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "치미추리 / 마요네즈 / 레드와인식초" }
+    ];
+
+    const FLAVOR_OPTIONS = [
+      { key: "전체", label: "전체 보기" },
+      { key: "매운 버전", label: "🔥 매운 버전" },
+      { key: "매콤한 버전", label: "🌶️ 매콤한 버전" },
+      { key: "맵고 상큼", label: "🔥🍋 맵고 상큼" },
+      { key: "맵고 묵직", label: "🔥🧀 맵고 묵직" },
+      { key: "매콤 상큼", label: "🌶️🍋 매콤 상큼" },
+      { key: "매콤 묵직", label: "🌶️🧀 매콤 묵직" },
+      { key: "상큼 묵직", label: "🍋🧀 상큼 묵직" }
+    ];
+
+    const BUDGET_PRESETS = [
+      { value: 51000, label: "전체" },
+      { value: 7000, label: "7천원 이하" },
+      { value: 10000, label: "1만원 이하" },
+      { value: 15000, label: "1.5만원 이하" },
+      { value: 25000, label: "2.5만원 이하" }
+    ];
+
+    const SIZE_OPTIONS = ["전체", "15cm", "30cm"];
+
+    const state = {
+      flavor: "전체",
+      maxBudget: 51000,
+      size: "전체",
+      sort: "priceAsc",
+      deliveryMode: false,
+      activeModalId: null
+    };
+
+    const el = {
+      flavorButtons: document.getElementById("flavorButtons"),
+      budgetButtons: document.getElementById("budgetButtons"),
+      budgetSlider: document.getElementById("budgetSlider"),
+      budgetReadout: document.getElementById("budgetReadout"),
+      sizeButtons: document.getElementById("sizeButtons"),
+      sortSelect: document.getElementById("sortSelect"),
+      modeStoreBtn: document.getElementById("modeStoreBtn"),
+      modeDeliveryBtn: document.getElementById("modeDeliveryBtn"),
+      priceModeNote: document.getElementById("priceModeNote"),
+      resultSummary: document.getElementById("resultSummary"),
+      cardsContainer: document.getElementById("cardsContainer"),
+      emptyState: document.getElementById("emptyState"),
+      resetAllBtn: document.getElementById("resetAllBtn"),
+      emptyResetBtn: document.getElementById("emptyResetBtn"),
+      orderModal: document.getElementById("orderModal"),
+      modalBadge: document.getElementById("modalBadge"),
+      modalTitle: document.getElementById("modalTitle"),
+      modalBody: document.getElementById("modalBody"),
+      closeModalBtn: document.getElementById("closeModalBtn"),
+      modalCloseFooterBtn: document.getElementById("modalCloseFooterBtn"),
+      modalCopyBtn: document.getElementById("modalCopyBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    let toastTimer = null;
+
+    function getTotalPrice(item) {
+      const storeTotal = item.basePrice + item.toppingPrice + item.setPrice;
+      if (!state.deliveryMode) return storeTotal;
+      return storeTotal + (item.size === "30cm" ? 1400 : 1000);
+    }
+
+    function formatWon(num) {
+      return num.toLocaleString("ko-KR") + "원";
+    }
+
+    function buildOrderScript(item) {
+      const lines = [
+        `[써브웨이 주문서 - ${item.flavor} / ${formatWon(getTotalPrice(item))}]`,
+        `1. 메뉴/사이즈: ${item.menu} (${item.size})`,
+        `2. 빵: ${item.bread}`,
+        `3. 치즈: ${item.cheese} (토스팅)`,
+        `4. 추가 토핑: ${item.topping}`,
+        `5. 야채: ${item.veg}`,
+        `6. 소스: ${item.sauce}`,
+        `7. 세트: ${item.setType}`
+      ];
+      return lines.join("\n");
+    }
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove("opacity-0");
+      el.toast.classList.add("opacity-100");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toast.classList.remove("opacity-100");
+        el.toast.classList.add("opacity-0");
+      }, 2000);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast("주문 멘트가 복사되었습니다!"),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("주문 멘트가 복사되었습니다!");
+      } catch (e) {
+        showToast("복사에 실패했습니다. 화면을 직접 확인해주세요.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getTierStyle(tier) {
+      if (tier === "최저가") return "bg-emerald-100 text-emerald-800";
+      if (tier === "중가") return "bg-sky-100 text-sky-800";
+      if (tier === "고가") return "bg-amber-100 text-amber-800";
+      return "bg-purple-100 text-purple-800";
+    }
+
+    function renderControls() {
+      // 취향 버튼
+      el.flavorButtons.innerHTML = FLAVOR_OPTIONS.map((opt) => {
+        const active = state.flavor === opt.key;
+        return `<button type="button" data-flavor="${opt.key}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition border ${
+          active
+            ? "bg-[#006233] text-white border-[#006233] shadow-xs"
+            : "bg-slate-50 text-slate-700 border-slate-200 hover:border-[#007a33]/50"
+        }">${opt.label}</button>`;
+      }).join("");
+
+      // 예산 버튼
+      el.budgetButtons.innerHTML = BUDGET_PRESETS.map((preset) => {
+        const active = state.maxBudget === preset.value;
+        return `<button type="button" data-budget="${preset.value}" class="px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
+          active
+            ? "bg-[#FFC600] text-[#004d28] border-[#eab308]"
+            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+        }">${preset.label}</button>`;
+      }).join("");
+
+      el.budgetSlider.value = state.maxBudget;
+      el.budgetReadout.textContent = state.maxBudget >= 51000
+        ? "전체 (제한 없음)"
+        : `${formatWon(state.maxBudget)} 이하`;
+
+      // 사이즈 버튼
+      el.sizeButtons.innerHTML = SIZE_OPTIONS.map((sz) => {
+        const active = state.size === sz;
+        return `<button type="button" data-size="${sz}" class="px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
+          active
+            ? "bg-slate-800 text-white border-slate-800"
+            : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+        }">${sz === "전체" ? "사이즈 전체" : sz}</button>`;
+      }).join("");
+
+      el.sortSelect.value = state.sort;
+
+      // 매장가 / 배달가 토글
+      if (state.deliveryMode) {
+        el.modeDeliveryBtn.className = "px-3 py-1.5 rounded-full text-xs font-bold transition bg-[#FFC600] text-[#004d28]";
+        el.modeStoreBtn.className = "px-3 py-1.5 rounded-full text-xs font-bold transition text-emerald-100 hover:text-white";
+        el.priceModeNote.textContent = "배달앱 기준 (15cm +1,000원 / 30cm +1,400원)";
+      } else {
+        el.modeStoreBtn.className = "px-3 py-1.5 rounded-full text-xs font-bold transition bg-[#FFC600] text-[#004d28]";
+        el.modeDeliveryBtn.className = "px-3 py-1.5 rounded-full text-xs font-bold transition text-emerald-100 hover:text-white";
+        el.priceModeNote.textContent = "매장 방문포장/식사 기준";
+      }
+    }
+
+    function getFilteredList() {
+      return COMBOS.filter((item) => {
+        if (state.flavor !== "전체" && item.flavor !== state.flavor) return false;
+        if (state.size !== "전체" && item.size !== state.size) return false;
+        if (getTotalPrice(item) > state.maxBudget) return false;
+        return true;
+      }).sort((a, b) => {
+        const diff = getTotalPrice(a) - getTotalPrice(b);
+        return state.sort === "priceAsc" ? diff : -diff;
+      });
+    }
+
+    function renderCards() {
+      const list = getFilteredList();
+      el.resultSummary.textContent = `조건에 맞는 조합 ${list.length}개`;
+
+      if (list.length === 0) {
+        el.cardsContainer.innerHTML = "";
+        el.emptyState.classList.remove("hidden");
+        return;
+      }
+      el.emptyState.classList.add("hidden");
+
+      el.cardsContainer.innerHTML = list.map((item) => {
+        const total = getTotalPrice(item);
+        const deliveryExtra = state.deliveryMode ? (item.size === "30cm" ? 1400 : 1000) : 0;
+        const priceParts = [`기본 ${formatWon(item.basePrice)}`];
+        if (item.toppingPrice > 0) priceParts.push(`토핑 +${formatWon(item.toppingPrice)}`);
+        if (item.setPrice > 0) priceParts.push(`세트 +${formatWon(item.setPrice)}`);
+        if (deliveryExtra > 0) priceParts.push(`배달 +${formatWon(deliveryExtra)}`);
+
+        return `
+          <article class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
+            <!-- 카드 헤더 -->
+            <div class="p-4 bg-gradient-to-r from-emerald-50/80 to-white border-b border-slate-100 flex items-start justify-between gap-2">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#006233] text-white">${item.flavor}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${getTierStyle(item.tier)}">${item.tier}</span>
+                </div>
+                <h3 class="text-base font-extrabold text-slate-900">${item.menu} <span class="text-sm font-bold text-[#007a33]">(${item.size})</span></h3>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-lg font-extrabold text-[#006233]">${formatWon(total)}</p>
+                <p class="text-[11px] text-slate-500">${priceParts.join(" · ")}</p>
+              </div>
+            </div>
+
+            <!-- 매장 주문 순서 -->
+            <div class="p-4 space-y-2.5 text-sm flex-1">
+              <div class="flex items-start gap-2.5">
+                <span class="step-badge bg-[#006233] text-white">1</span>
+                <div><span class="text-xs font-bold text-slate-400 block">메뉴 / 사이즈</span><span class="font-bold text-slate-800">${item.menu} · ${item.size}</span></div>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <span class="step-badge bg-emerald-100 text-[#006233]">2</span>
+                <div><span class="text-xs font-bold text-slate-400 block">빵</span><span class="font-semibold text-slate-800">${item.bread}</span></div>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <span class="step-badge bg-emerald-100 text-[#006233]">3</span>
+                <div><span class="text-xs font-bold text-slate-400 block">치즈 (토스팅)</span><span class="font-semibold text-slate-800">${item.cheese}</span></div>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <span class="step-badge ${item.topping === "없음" ? "bg-slate-100 text-slate-400" : "bg-amber-100 text-amber-800"}">4</span>
+                <div><span class="text-xs font-bold text-slate-400 block">추가 토핑</span><span class="font-semibold ${item.topping === "없음" ? "text-slate-400" : "text-amber-900"}">${item.topping}</span></div>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <span class="step-badge bg-emerald-100 text-[#006233]">5</span>
+                <div><span class="text-xs font-bold text-slate-400 block">야채</span><span class="font-semibold text-slate-800">${item.veg}</span></div>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <span class="step-badge bg-[#FFC600] text-[#004d28]">6</span>
+                <div><span class="text-xs font-bold text-slate-400 block">소스</span><span class="font-bold text-[#006233]">${item.sauce}</span></div>
+              </div>
+              <div class="flex items-start gap-2.5">
+                <span class="step-badge bg-slate-100 text-slate-600">7</span>
+                <div><span class="text-xs font-bold text-slate-400 block">세트 여부</span><span class="font-semibold text-slate-700">${item.setType}</span></div>
+              </div>
+            </div>
+
+            <!-- 하단 액션 -->
+            <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex gap-2">
+              <button type="button" data-action="copy" data-id="${item.id}" class="flex-1 py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:border-[#006233] hover:text-[#006233] transition">
+                주문 멘트 복사
+              </button>
+              <button type="button" data-action="modal" data-id="${item.id}" class="flex-1 py-2.5 px-3 rounded-xl bg-[#006233] text-white text-xs font-bold hover:bg-[#004d28] transition">
+                큰 화면으로 보기
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openModal(id) {
+      const item = COMBOS.find((c) => c.id === id);
+      if (!item) return;
+      state.activeModalId = id;
+      const total = getTotalPrice(item);
+
+      el.modalBadge.textContent = `${item.flavor} · ${item.tier} · ${formatWon(total)}`;
+      el.modalTitle.textContent = `${item.menu} (${item.size})`;
+
+      const steps = [
+        { num: "1", label: "메뉴 / 사이즈", value: `${item.menu} (${item.size})` },
+        { num: "2", label: "빵", value: item.bread },
+        { num: "3", label: "치즈 (토스팅)", value: item.cheese },
+        { num: "4", label: "추가 토핑", value: item.topping },
+        { num: "5", label: "야채", value: item.veg },
+        { num: "6", label: "소스", value: item.sauce },
+        { num: "7", label: "세트 여부", value: item.setType }
+      ];
+
+      el.modalBody.innerHTML = steps.map((s) => `
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <span class="w-8 h-8 rounded-full bg-[#006233] text-white font-extrabold text-sm flex items-center justify-center shrink-0">${s.num}</span>
+          <div>
+            <p class="text-[11px] font-bold text-slate-400">${s.label}</p>
+            <p class="text-base font-extrabold text-slate-900">${s.value}</p>
+          </div>
+        </div>
+      `).join("");
+
+      el.orderModal.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      state.activeModalId = null;
+      el.orderModal.classList.add("hidden");
+    }
+
+    function resetAll() {
+      state.flavor = "전체";
+      state.maxBudget = 51000;
+      state.size = "전체";
+      state.sort = "priceAsc";
+      render();
+    }
+
+    function render() {
+      renderControls();
+      renderCards();
+    }
+
+    // 이벤트 리스너
+    el.flavorButtons.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-flavor]");
+      if (!btn) return;
+      state.flavor = btn.dataset.flavor;
+      render();
+    });
+
+    el.budgetButtons.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-budget]");
+      if (!btn) return;
+      state.maxBudget = Number(btn.dataset.budget);
+      render();
+    });
+
+    el.budgetSlider.addEventListener("input", (e) => {
+      state.maxBudget = Number(e.target.value);
+      render();
+    });
+
+    el.sizeButtons.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-size]");
+      if (!btn) return;
+      state.size = btn.dataset.size;
+      render();
+    });
+
+    el.sortSelect.addEventListener("change", (e) => {
+      state.sort = e.target.value;
+      render();
+    });
+
+    el.modeStoreBtn.addEventListener("click", () => {
+      state.deliveryMode = false;
+      render();
+    });
+
+    el.modeDeliveryBtn.addEventListener("click", () => {
+      state.deliveryMode = true;
+      render();
+    });
+
+    el.resetAllBtn.addEventListener("click", resetAll);
+    el.emptyResetBtn.addEventListener("click", resetAll);
+
+    el.cardsContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const item = COMBOS.find((c) => c.id === id);
+      if (!item) return;
+      if (btn.dataset.action === "copy") {
+        copyText(buildOrderScript(item));
+      } else if (btn.dataset.action === "modal") {
+        openModal(id);
+      }
+    });
+
+    el.closeModalBtn.addEventListener("click", closeModal);
+    el.modalCloseFooterBtn.addEventListener("click", closeModal);
+    el.orderModal.addEventListener("click", (e) => {
+      if (e.target === el.orderModal) closeModal();
+    });
+    el.modalCopyBtn.addEventListener("click", () => {
+      if (state.activeModalId === null) return;
+      const item = COMBOS.find((c) => c.id === state.activeModalId);
+      if (item) copyText(buildOrderScript(item));
+    });
+
+    // 초기 렌더링
+    render();
+  </script>
+</body>
+</html>
