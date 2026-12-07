@@ -37,8 +37,11 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#FFC600] text-[#004d28] font-extrabold text-lg shrink-0">S</span>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">써브웨이 취향 주문기</h1>
-          <p class="text-xs text-emerald-100/90 truncate">취향과 예산만 고르면 매장 주문 순서가 바로 뜹니다</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">써브웨이 취향 주문기</h1>
+            <span id="dbBadge" class="hidden sm:inline-block text-[10px] font-bold bg-white/15 text-emerald-100 px-2 py-0.5 rounded-full"></span>
+          </div>
+          <p class="text-xs text-emerald-100/90 truncate">취향·추천 테마와 예산만 고르면 매장 주문 순서가 바로 뜹니다</p>
         </div>
       </div>
       <!-- 매장가 / 배달가 토글 -->
@@ -56,18 +59,27 @@
   <main class="max-w-4xl mx-auto px-4 py-5 space-y-5">
     <!-- 필터 패널 -->
     <section class="bg-white rounded-2xl shadow-sm border border-emerald-900/10 p-4 sm:p-5 space-y-5">
-      <!-- 1. 취향 선택 -->
-      <div>
-        <div class="flex items-center justify-between mb-2.5">
+      <!-- 1. 취향 & 웹 추천 테마 선택 -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
           <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
             <span class="inline-block w-2 h-2 rounded-full bg-[#007a33]"></span>
-            1. 원하는 취향을 고르세요
+            1. 취향 또는 추천 테마를 고르세요
           </h2>
           <button id="resetAllBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-[#006233] underline underline-offset-2">
             전체 초기화
           </button>
         </div>
-        <div id="flavorButtons" class="flex flex-wrap gap-2"></div>
+
+        <div class="space-y-2">
+          <p class="text-[11px] font-bold text-slate-400">맞춤 맛 조합</p>
+          <div id="flavorButtons" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <p class="text-[11px] font-bold text-slate-400">웹 추천 인기 조건</p>
+          <div id="recommendButtons" class="flex flex-wrap gap-2"></div>
+        </div>
       </div>
 
       <!-- 2. 예산 & 옵션 -->
@@ -78,7 +90,7 @@
             2. 최대 예산을 선택하세요
           </h2>
           <span id="budgetReadout" class="text-sm font-extrabold text-[#006233] bg-emerald-50 px-3 py-1 rounded-full">
-            전체 (최대 51,000원)
+            전체 (제한 없음)
           </span>
         </div>
 
@@ -159,49 +171,69 @@
   </div>
 
   <script>
-    const COMBOS = [
-      { id: 1, flavor: "매운 버전", spicy: true, mildSpicy: false, fresh: false, heavy: false, tier: "최저가", size: "15cm", menu: "피자썹", basePrice: 4300, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "슈레드", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬 / 후추" },
-      { id: 2, flavor: "매운 버전", spicy: true, mildSpicy: false, fresh: false, heavy: false, tier: "중가", size: "15cm", menu: "스파이시 이탈리안", basePrice: 7500, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "아메리칸", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬" },
-      { id: 3, flavor: "매운 버전", spicy: true, mildSpicy: false, fresh: false, heavy: false, tier: "고가", size: "15cm", menu: "스파이시 쉬림프", basePrice: 8400, topping: "페퍼로니 + 치즈", toppingPrice: 2900, setType: "단품", setPrice: 0, bread: "화이트", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬 / 후추" },
-      { id: 4, flavor: "매운 버전", spicy: true, mildSpicy: false, fresh: false, heavy: false, tier: "풀세트(15cm)", size: "15cm", menu: "램", basePrice: 13900, topping: "동일미트 + 페퍼로니 + 베이컨 + 치즈", toppingPrice: 7700, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬 / 후추" },
-      { id: 5, flavor: "매운 버전", spicy: true, mildSpicy: false, fresh: false, heavy: false, tier: "풀세트(30cm)", size: "30cm", menu: "램", basePrice: 26200, topping: "동일미트 + 페퍼로니 + 베이컨 + 치즈", toppingPrice: 15400, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬 / 후추" },
+    // GitHub Pages 등에서는 같은 폴더의 combos.json을 우선 로드하며,
+    // 단일 파일 미리보기 등 네트워크 로드가 안 되는 환경에서는 아래 내장 DB를 폴백으로 사용합니다.
+    const FALLBACK_COMBOS = [
+      { id: 1, group: "taste", flavor: "매운 버전", tier: "최저가", size: "15cm", menu: "피자썹", basePrice: 4300, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "슈레드", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬 / 후추", note: "4천원대 가성비 매운맛" },
+      { id: 2, group: "taste", flavor: "매운 버전", tier: "중가", size: "15cm", menu: "스파이시 이탈리안", basePrice: 7500, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "아메리칸", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬", note: "페퍼로니·살라미 각 5장 기본" },
+      { id: 3, group: "taste", flavor: "매운 버전", tier: "고가", size: "15cm", menu: "스파이시 쉬림프", basePrice: 8400, topping: "페퍼로니 + 치즈", toppingPrice: 2900, setType: "단품", setPrice: 0, bread: "화이트", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬 / 후추", note: "탱글한 매운 새우 + 페퍼로니" },
+      { id: 4, group: "taste", flavor: "매운 버전", "tier": "풀세트(15cm)", size: "15cm", menu: "램", basePrice: 13900, topping: "동일미트 + 페퍼로니 + 베이컨 + 치즈", toppingPrice: 7700, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬 / 후추", note: "15cm 매운맛 프리미엄 풀세트" },
+      { id: 5, group: "taste", flavor: "매운 버전", tier: "풀세트(30cm)", size: "30cm", menu: "램", basePrice: 26200, topping: "동일미트 + 페퍼로니 + 베이컨 + 치즈", toppingPrice: 15400, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨 많이", sauce: "핫 칠리 / 홀스래디쉬 / 후추", note: "30cm 매운맛 최상위 풀세트" },
 
-      { id: 6, flavor: "매콤한 버전", spicy: false, mildSpicy: true, fresh: false, heavy: false, tier: "최저가", size: "15cm", menu: "피자썹", basePrice: 4300, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "화이트", cheese: "아메리칸", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스위트 칠리" },
-      { id: 7, flavor: "매콤한 버전", spicy: false, mildSpicy: true, fresh: false, heavy: false, tier: "중가", size: "15cm", menu: "치킨 데리야끼", basePrice: 7600, topping: "페퍼로니", toppingPrice: 1400, setType: "단품", setPrice: 0, bread: "허니오트", cheese: "슈레드", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 후추" },
-      { id: 8, flavor: "매콤한 버전", spicy: false, mildSpicy: true, fresh: false, heavy: false, tier: "고가", size: "15cm", menu: "스파이시 쉬림프", basePrice: 8400, topping: "베이컨", toppingPrice: 1600, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레" },
-      { id: 9, flavor: "매콤한 버전", spicy: false, mildSpicy: true, fresh: false, heavy: false, tier: "풀세트(15cm)", size: "15cm", menu: "안창 비프", basePrice: 11100, topping: "동일미트 + 페퍼로니 + 아보카도", toppingPrice: 6100, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스위트 칠리 / 후추" },
-      { id: 10, flavor: "매콤한 버전", spicy: false, mildSpicy: true, fresh: false, heavy: false, tier: "풀세트(30cm)", size: "30cm", menu: "안창 비프", basePrice: 20900, topping: "동일미트 + 페퍼로니 + 아보카도", toppingPrice: 12200, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스위트 칠리 / 후추" },
+      { id: 6, group: "taste", flavor: "매콤한 버전", tier: "최저가", size: "15cm", menu: "피자썹", basePrice: 4300, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "화이트", cheese: "아메리칸", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스위트 칠리", note: "부담 없는 감칠맛 매콤함" },
+      { id: 7, group: "taste", flavor: "매콤한 버전", tier: "중가", size: "15cm", menu: "치킨 데리야끼", basePrice: 7600, topping: "페퍼로니", toppingPrice: 1400, setType: "단품", setPrice: 0, bread: "허니오트", cheese: "슈레드", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 후추", note: "단짠 데리야끼 + 매콤 소스" },
+      { id: 8, group: "taste", flavor: "매콤한 버전", tier: "고가", size: "15cm", menu: "스파이시 쉬림프", basePrice: 8400, topping: "베이컨", toppingPrice: 1600, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레", note: "이국적 시즈닝 + 베이컨 훈제향" },
+      { id: 9, group: "taste", flavor: "매콤한 버전", tier: "풀세트(15cm)", size: "15cm", menu: "안창 비프", basePrice: 11100, topping: "동일미트 + 페퍼로니 + 아보카도", toppingPrice: 6100, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스위트 칠리 / 후추", note: "안창살 육즙 + 스파이시 밸런스" },
+      { id: 10, group: "taste", flavor: "매콤한 버전", tier: "풀세트(30cm)", size: "30cm", menu: "안창 비프", basePrice: 20900, topping: "동일미트 + 페퍼로니 + 아보카도", toppingPrice: 12200, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스위트 칠리 / 후추", note: "30cm 안창살 풀세트" },
 
-      { id: 11, flavor: "맵고 상큼", spicy: true, mildSpicy: false, fresh: true, heavy: false, tier: "최저가", size: "15cm", menu: "베지", basePrice: 5200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 + 피클·할라피뇨 많이", sauce: "핫 칠리 / 레드와인식초 / 스위트 어니언" },
-      { id: 12, flavor: "맵고 상큼", spicy: true, mildSpicy: false, fresh: true, heavy: false, tier: "중가", size: "15cm", menu: "로스트 치킨", basePrice: 8000, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 레드와인식초 / 올리브 오일" },
-      { id: 13, flavor: "맵고 상큼", spicy: true, mildSpicy: false, fresh: true, heavy: false, tier: "고가", size: "15cm", menu: "스파이시 쉬림프", basePrice: 8400, topping: "페퍼로니", toppingPrice: 1400, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 스위트 어니언 / 레드와인식초" },
-      { id: 14, flavor: "맵고 상큼", spicy: true, mildSpicy: false, fresh: true, heavy: false, tier: "풀세트(15cm)", size: "15cm", menu: "램 & 후무스", basePrice: 11900, topping: "페퍼로니 + 치즈", toppingPrice: 2900, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 아메리칸", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 치미추리 / 레드와인식초" },
-      { id: 15, flavor: "맵고 상큼", spicy: true, mildSpicy: false, fresh: true, heavy: false, tier: "풀세트(30cm)", size: "30cm", menu: "램 & 후무스", basePrice: 22400, topping: "페퍼로니 + 치즈", toppingPrice: 5800, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 아메리칸", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 치미추리 / 레드와인식초" },
+      { id: 11, group: "taste", flavor: "맵고 상큼", tier: "최저가", size: "15cm", menu: "베지", basePrice: 5200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 + 피클·할라피뇨 많이", sauce: "핫 칠리 / 레드와인식초 / 스위트 어니언", note: "아삭하고 개운한 매운맛" },
+      { id: 12, group: "taste", flavor: "맵고 상큼", tier: "중가", size: "15cm", menu: "로스트 치킨", basePrice: 8000, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 레드와인식초 / 올리브 오일", note: "담백한 닭가슴살 + 깔끔한 산미" },
+      { id: 13, group: "taste", flavor: "맵고 상큼", tier: "고가", size: "15cm", menu: "스파이시 쉬림프", basePrice: 8400, topping: "페퍼로니", toppingPrice: 1400, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 스위트 어니언 / 레드와인식초", note: "매콤 새우 + 새콤달콤 끝맛" },
+      { id: 14, group: "taste", flavor: "맵고 상큼", tier: "풀세트(15cm)", size: "15cm", menu: "램 & 후무스", basePrice: 11900, topping: "페퍼로니 + 치즈", toppingPrice: 2900, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 아메리칸", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 치미추리 / 레드와인식초", note: "허브 치미추리 + 매운맛 조화" },
+      { id: 15, group: "taste", flavor: "맵고 상큼", tier: "풀세트(30cm)", size: "30cm", menu: "램 & 후무스", basePrice: 22400, topping: "페퍼로니 + 치즈", toppingPrice: 5800, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 아메리칸", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 치미추리 / 레드와인식초", note: "30cm 램&후무스 풀세트" },
 
-      { id: 16, flavor: "맵고 묵직", spicy: true, mildSpicy: false, fresh: false, heavy: true, tier: "최저가", size: "15cm", menu: "에그마요", basePrice: 6200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "아메리칸", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 랜치 / 후추" },
-      { id: 17, flavor: "맵고 묵직", spicy: true, mildSpicy: false, fresh: false, heavy: true, tier: "중가", size: "15cm", menu: "스테이크 & 치즈", basePrice: 8800, topping: "베이컨", toppingPrice: 1600, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "슈레드", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 마요네즈 / 스모크 바비큐" },
-      { id: 18, flavor: "맵고 묵직", spicy: true, mildSpicy: false, fresh: false, heavy: true, tier: "고가", size: "15cm", menu: "안창 비프", basePrice: 11100, topping: "에그마요 + 베이컨 + 치즈", toppingPrice: 5300, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 랜치" },
-      { id: 19, flavor: "맵고 묵직", spicy: true, mildSpicy: false, fresh: false, heavy: true, tier: "풀세트(15cm)", size: "15cm", menu: "램", basePrice: 13900, topping: "동일미트 + 에그마요 + 베이컨 + 아보카도 + 치즈", toppingPrice: 10000, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 랜치 / 홀스래디쉬" },
-      { id: 20, flavor: "맵고 묵직", spicy: true, mildSpicy: false, fresh: false, heavy: true, tier: "풀세트(30cm)", size: "30cm", menu: "램", basePrice: 26200, topping: "동일미트 + 에그마요 + 베이컨 + 아보카도 + 치즈", toppingPrice: 20000, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 랜치 / 홀스래디쉬" },
+      { id: 16, group: "taste", flavor: "맵고 묵직", tier: "최저가", size: "15cm", menu: "에그마요", basePrice: 6200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "아메리칸", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 랜치 / 후추", note: "크리미한 에그마요 + 강렬한 매운맛" },
+      { id: 17, group: "taste", flavor: "맵고 묵직", tier: "중가", size: "15cm", menu: "스테이크 & 치즈", basePrice: 8800, topping: "베이컨", toppingPrice: 1600, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "슈레드", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 마요네즈 / 스모크 바비큐", note: "찹스테이크 + 베이컨의 묵직함" },
+      { id: 18, group: "taste", flavor: "맵고 묵직", tier: "고가", size: "15cm", menu: "안창 비프", basePrice: 11100, topping: "에그마요 + 베이컨 + 치즈", toppingPrice: 5300, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 랜치", note: "고단백·고풍미 헤비 조합" },
+      { id: 19, group: "taste", flavor: "맵고 묵직", tier: "풀세트(15cm)", size: "15cm", menu: "램", basePrice: 13900, topping: "동일미트 + 에그마요 + 베이컨 + 아보카도 + 치즈", toppingPrice: 10000, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 랜치 / 홀스래디쉬", note: "15cm 끝판왕 헤비 조합" },
+      { id: 20, group: "taste", flavor: "맵고 묵직", tier: "풀세트(30cm)", size: "30cm", menu: "램", basePrice: 26200, topping: "동일미트 + 에그마요 + 베이컨 + 아보카도 + 치즈", toppingPrice: 20000, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 + 할라피뇨", sauce: "핫 칠리 / 랜치 / 홀스래디쉬", note: "이론상 최대가 풀커스텀 (반 컷팅 권장)" },
 
-      { id: 21, flavor: "매콤 상큼", spicy: false, mildSpicy: true, fresh: true, heavy: false, tier: "최저가", size: "15cm", menu: "베지", basePrice: 5200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "아메리칸", veg: "기본 야채 8종", sauce: "스위트 칠리 / 스위트 어니언 / 레드와인식초" },
-      { id: 22, flavor: "매콤 상큼", spicy: false, mildSpicy: true, fresh: true, heavy: false, tier: "중가", size: "15cm", menu: "써브웨이 클럽", basePrice: 7800, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 스위트 어니언 / 레드와인식초" },
-      { id: 23, flavor: "매콤 상큼", spicy: false, mildSpicy: true, fresh: true, heavy: false, tier: "고가", size: "15cm", menu: "스파이시 쉬림프", basePrice: 8400, topping: "아보카도", toppingPrice: 1500, setType: "단품", setPrice: 0, bread: "허니오트", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 레드와인식초" },
-      { id: 24, flavor: "매콤 상큼", spicy: false, mildSpicy: true, fresh: true, heavy: false, tier: "풀세트(15cm)", size: "15cm", menu: "안창 비프 & 머쉬룸", basePrice: 9200, topping: "페퍼로니 + 아보카도", toppingPrice: 2900, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "허니오트", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 레드와인식초" },
-      { id: 25, flavor: "매콤 상큼", spicy: false, mildSpicy: true, fresh: true, heavy: false, tier: "풀세트(30cm)", size: "30cm", menu: "안창 비프 & 머쉬룸", basePrice: 17400, topping: "페퍼로니 + 아보카도", toppingPrice: 5800, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "허니오트", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 레드와인식초" },
+      { id: 21, group: "taste", flavor: "매콤 상큼", tier: "최저가", size: "15cm", menu: "베지", basePrice: 5200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "아메리칸", veg: "기본 야채 8종", sauce: "스위트 칠리 / 스위트 어니언 / 레드와인식초", note: "가볍고 산뜻한 새콤매콤" },
+      { id: 22, group: "taste", flavor: "매콤 상큼", tier: "중가", size: "15cm", menu: "써브웨이 클럽", basePrice: 7800, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 스위트 어니언 / 레드와인식초", note: "터키·햄·베이컨 균형감" },
+      { id: 23, group: "taste", flavor: "매콤 상큼", tier: "고가", size: "15cm", menu: "스파이시 쉬림프", basePrice: 8400, topping: "아보카도", toppingPrice: 1500, setType: "단품", setPrice: 0, bread: "허니오트", "cheese": "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 레드와인식초", note: "새우 + 아보카도 프레시 조화" },
+      { id: 24, group: "taste", flavor: "매콤 상큼", tier: "풀세트(15cm)", size: "15cm", menu: "안창 비프 & 머쉬룸", basePrice: 9200, topping: "페퍼로니 + 아보카도", toppingPrice: 2900, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "허니오트", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 레드와인식초", note: "소고기+버섯에 상큼함 추가" },
+      { id: 25, group: "taste", flavor: "매콤 상큼", tier: "풀세트(30cm)", size: "30cm", menu: "안창 비프 & 머쉬룸", basePrice: 17400, topping: "페퍼로니 + 아보카도", toppingPrice: 5800, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "허니오트", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 레드와인식초", note: "30cm 매콤 상큼 풀세트" },
 
-      { id: 26, flavor: "매콤 묵직", spicy: false, mildSpicy: true, fresh: false, heavy: true, tier: "최저가", size: "15cm", menu: "에그마요", basePrice: 6200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "아메리칸", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 랜치" },
-      { id: 27, flavor: "매콤 묵직", spicy: false, mildSpicy: true, fresh: false, heavy: true, tier: "중가", size: "15cm", menu: "풀드포크 바비큐", basePrice: 7900, topping: "베이컨", toppingPrice: 1600, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스모크 바비큐 / 랜치" },
-      { id: 28, flavor: "매콤 묵직", spicy: false, mildSpicy: true, fresh: false, heavy: true, tier: "고가", size: "15cm", menu: "스테이크 & 치즈", basePrice: 8800, topping: "에그마요 + 치즈", toppingPrice: 3700, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "더블 아메리칸", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 마요네즈 / 스모크 바비큐" },
-      { id: 29, flavor: "매콤 묵직", spicy: false, mildSpicy: true, fresh: false, heavy: true, tier: "풀세트(15cm)", size: "15cm", menu: "램", basePrice: 13900, topping: "동일미트 + 에그마요 + 베이컨 + 치즈", toppingPrice: 8500, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스모크 바비큐 / 랜치" },
-      { id: 30, flavor: "매콤 묵직", spicy: false, mildSpicy: true, fresh: false, heavy: true, tier: "풀세트(30cm)", size: "30cm", menu: "램", basePrice: 26200, topping: "동일미트 + 에그마요 + 베이컨 + 치즈", toppingPrice: 17000, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스모크 바비큐 / 랜치" },
+      { id: 26, group: "taste", flavor: "매콤 묵직", tier: "최저가", size: "15cm", menu: "에그마요", basePrice: 6200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "아메리칸", veg: "기본 야채 8종", sauce: "스위트 칠리 / 사우스웨스트 치폴레 / 랜치", note: "호불호 적은 묵직·매콤 입문" },
+      { id: 27, group: "taste", flavor: "매콤 묵직", tier: "중가", size: "15cm", menu: "풀드포크 바비큐", basePrice: 7900, topping: "베이컨", toppingPrice: 1600, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스모크 바비큐 / 랜치", note: "미국식 스모키 훈제 풍미" },
+      { id: 28, group: "taste", flavor: "매콤 묵직", tier: "고가", size: "15cm", menu: "스테이크 & 치즈", basePrice: 8800, topping: "에그마요 + 치즈", toppingPrice: 3700, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "더블 아메리칸", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 마요네즈 / 스모크 바비큐", note: "진한 치즈와 바비큐 조합" },
+      { id: 29, group: "taste", flavor: "매콤 묵직", tier: "풀세트(15cm)", size: "15cm", menu: "램", basePrice: 13900, topping: "동일미트 + 에그마요 + 베이컨 + 치즈", toppingPrice: 8500, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스모크 바비큐 / 랜치", note: "양고기 + 텍스멕스 소스 풀세트" },
+      { id: 30, group: "taste", flavor: "매콤 묵직", tier: "풀세트(30cm)", size: "30cm", menu: "램", basePrice: 26200, topping: "동일미트 + 에그마요 + 베이컨 + 치즈", toppingPrice: 17000, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "플랫브레드", cheese: "더블 슈레드", veg: "기본 야채 8종", sauce: "사우스웨스트 치폴레 / 스모크 바비큐 / 랜치", note: "30cm 매콤 묵직 풀세트" },
 
-      { id: 31, flavor: "상큼 묵직", spicy: false, mildSpicy: false, fresh: true, heavy: true, tier: "최저가", size: "15cm", menu: "에그마요", basePrice: 6200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "허니오트", cheese: "아메리칸", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "허니 머스타드 / 스위트 어니언 / 레드와인식초" },
-      { id: 32, flavor: "상큼 묵직", spicy: false, mildSpicy: false, fresh: true, heavy: true, tier: "중가", size: "15cm", menu: "치킨 베이컨 아보카도", basePrice: 8500, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "모차렐라", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "랜치 / 스위트 어니언 / 레드와인식초" },
-      { id: 33, flavor: "상큼 묵직", spicy: false, mildSpicy: false, fresh: true, heavy: true, tier: "고가", size: "15cm", menu: "잠봉 플러스", basePrice: 8900, topping: "아보카도", toppingPrice: 1500, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "슈레드", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "허니 머스타드 / 마요네즈 / 레드와인식초" },
-      { id: 34, flavor: "상큼 묵직", spicy: false, mildSpicy: false, fresh: true, heavy: true, tier: "풀세트(15cm)", size: "15cm", menu: "램 & 후무스", basePrice: 11900, topping: "에그마요 + 아보카도 + 치즈", toppingPrice: 5200, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 슈레드", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "치미추리 / 마요네즈 / 레드와인식초" },
-      { id: 35, flavor: "상큼 묵직", spicy: false, mildSpicy: false, fresh: true, heavy: true, tier: "풀세트(30cm)", size: "30cm", menu: "램 & 후무스", basePrice: 22400, topping: "에그마요 + 아보카도 + 치즈", toppingPrice: 10400, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 슈레드", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "치미추리 / 마요네즈 / 레드와인식초" }
+      { id: 31, group: "taste", flavor: "상큼 묵직", tier: "최저가", size: "15cm", menu: "에그마요", basePrice: 6200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "허니오트", cheese: "아메리칸", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "허니 머스타드 / 스위트 어니언 / 레드와인식초", note: "맵지 않고 고소·상큼한 가성비" },
+      { id: 32, group: "taste", flavor: "상큼 묵직", tier: "중가", size: "15cm", menu: "치킨 베이컨 아보카도", basePrice: 8500, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "모차렐라", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "랜치 / 스위트 어니언 / 레드와인식초", note: "아보카도와 치킨의 묵직한 조화" },
+      { id: 33, group: "taste", flavor: "상큼 묵직", tier: "고가", size: "15cm", menu: "잠봉 플러스", basePrice: 8900, topping: "아보카도", toppingPrice: 1500, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "슈레드", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "허니 머스타드 / 마요네즈 / 레드와인식초", note: "프랑스식 햄 잠봉 + 아보카도" },
+      { id: 34, group: "taste", flavor: "상큼 묵직", tier: "풀세트(15cm)", size: "15cm", menu: "램 & 후무스", basePrice: 11900, topping: "에그마요 + 아보카도 + 치즈", toppingPrice: 5200, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 슈레드", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "치미추리 / 마요네즈 / 레드와인식초", note: "병아리콩 후무스 + 허브 산미" },
+      { id: 35, group: "taste", flavor: "상큼 묵직", tier: "풀세트(30cm)", size: "30cm", menu: "램 & 후무스", basePrice: 22400, topping: "에그마요 + 아보카도 + 치즈", toppingPrice: 10400, setType: "세트(쿠키+음료)", setPrice: 3000, bread: "파마산 오레가노", cheese: "더블 슈레드", veg: "기본 야채 8종 (할라피뇨 제외 가능)", sauce: "치미추리 / 마요네즈 / 레드와인식초", note: "30cm 상큼 묵직 풀세트" },
+
+      { id: 36, group: "recommend", flavor: "다이어트·고단백", tier: "웹추천", size: "15cm", menu: "치킨 슬라이스", basePrice: 6600, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트 (빵 속 파기 권장)", cheese: "모차렐라", veg: "양상추·토마토·오이·피망·양파 (절임류 제외)", sauce: "레드와인식초 / 올리브 오일 / 후추", note: "6천원대 가성비 저칼로리 식단" },
+      { id: 37, group: "recommend", flavor: "다이어트·고단백", tier: "웹추천", size: "15cm", menu: "로스트 치킨", basePrice: 8000, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "아메리칸", veg: "기본 야채 5종 (절임류 제외 권장)", sauce: "소금 / 후추 / 머스타드", note: "300kcal · 단백질 26g 정석 식단" },
+      { id: 38, group: "recommend", flavor: "다이어트·고단백", tier: "웹추천", size: "15cm", menu: "로티세리 바비큐 치킨", basePrice: 8000, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "올리브 오일 / 레드와인식초 / 후추", note: "327kcal · 단백질 29.1g 헬스 1위" },
+      { id: 39, group: "recommend", flavor: "다이어트·고단백", tier: "웹추천", size: "15cm", menu: "참치", basePrice: 6400, topping: "아보카도", toppingPrice: 1500, setType: "단품", setPrice: 0, bread: "그레인", cheese: "아메리칸", veg: "기본 야채 8종", sauce: "홀스래디쉬 / 후추", note: "단백질 26.9g + 아보카도 건강지방" },
+
+      { id: 40, group: "recommend", flavor: "실패없는 베스트", tier: "웹추천", size: "15cm", menu: "이탈리안 비엠티", basePrice: 7500, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "슈레드", veg: "기본 야채 8종", sauce: "랜치 / 스위트 어니언", note: "부동의 판매 1위 국민 정석 조합" },
+      { id: 41, group: "recommend", flavor: "실패없는 베스트", tier: "웹추천", size: "15cm", menu: "비엘티(B.L.T.)", basePrice: 7300, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "허니오트", cheese: "아메리칸", veg: "기본 야채 8종", sauce: "랜치 / 스위트 칠리", note: "바삭한 베이컨 4장의 클래식 밸런스" },
+      { id: 42, group: "recommend", flavor: "실패없는 베스트", tier: "웹추천", size: "15cm", menu: "쉬림프", basePrice: 8200, topping: "에그마요", toppingPrice: 2200, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "모차렐라", veg: "기본 야채 8종 (할라피뇨 선택)", sauce: "스위트 칠리 / 랜치", note: "통새우 5마리 + 에그마요 인기 꿀조합" },
+
+      { id: 43, group: "recommend", flavor: "달달·고소(안매움)", tier: "웹추천", size: "15cm", menu: "에그마요", basePrice: 6200, topping: "베이컨", toppingPrice: 1600, setType: "단품", setPrice: 0, bread: "플랫브레드", cheese: "아메리칸", veg: "기본 야채 (할라피뇨 제외)", sauce: "허니 머스타드 / 랜치", note: "맵찔이 최애 단짠고소 조합" },
+      { id: 44, group: "recommend", flavor: "달달·고소(안매움)", tier: "웹추천", size: "15cm", menu: "풀드포크 바비큐", basePrice: 7900, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "화이트", cheese: "슈레드", veg: "기본 야채 (할라피뇨 제외)", sauce: "스모크 바비큐 / 랜치", note: "부드러운 바비큐 포크 + 달달함" },
+      { id: 45, group: "recommend", flavor: "달달·고소(안매움)", tier: "웹추천", size: "15cm", menu: "치킨 데리야끼", basePrice: 7600, topping: "에그마요", toppingPrice: 2200, setType: "단품", setPrice: 0, bread: "허니오트", cheese: "아메리칸", veg: "기본 야채 (할라피뇨 제외)", sauce: "허니 머스타드 / 마요네즈", note: "달콤한 데리야끼 + 부드러운 계란" },
+
+      { id: 46, group: "recommend", flavor: "담백·채식 지향", tier: "웹추천", size: "15cm", menu: "머쉬룸", basePrice: 6600, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "위트", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "랜치 / 후추", note: "촉촉한 버섯 믹스로 고기 대신 깔끔하게" },
+      { id: 47, group: "recommend", flavor: "담백·채식 지향", tier: "웹추천", size: "15cm", menu: "안창 비프 & 머쉬룸", basePrice: 9200, topping: "없음", toppingPrice: 0, setType: "단품", setPrice: 0, bread: "파마산 오레가노", cheese: "모차렐라", veg: "기본 야채 8종", sauce: "랜치 / 스위트 어니언", note: "담백한 버섯과 소고기 육향의 조화" }
     ];
+
+    let COMBOS = FALLBACK_COMBOS;
 
     const FLAVOR_OPTIONS = [
       { key: "전체", label: "전체 보기" },
@@ -212,6 +244,13 @@
       { key: "매콤 상큼", label: "🌶️🍋 매콤 상큼" },
       { key: "매콤 묵직", label: "🌶️🧀 매콤 묵직" },
       { key: "상큼 묵직", label: "🍋🧀 상큼 묵직" }
+    ];
+
+    const RECOMMEND_OPTIONS = [
+      { key: "다이어트·고단백", label: "💪 다이어트·고단백" },
+      { key: "실패없는 베스트", label: "🏆 실패없는 베스트" },
+      { key: "달달·고소(안매움)", label: "🍯 달달·고소(안매움)" },
+      { key: "담백·채식 지향", label: "🥗 담백·채식 지향" }
     ];
 
     const BUDGET_PRESETS = [
@@ -234,7 +273,9 @@
     };
 
     const el = {
+      dbBadge: document.getElementById("dbBadge"),
       flavorButtons: document.getElementById("flavorButtons"),
+      recommendButtons: document.getElementById("recommendButtons"),
       budgetButtons: document.getElementById("budgetButtons"),
       budgetSlider: document.getElementById("budgetSlider"),
       budgetReadout: document.getElementById("budgetReadout"),
@@ -326,11 +367,11 @@
       if (tier === "최저가") return "bg-emerald-100 text-emerald-800";
       if (tier === "중가") return "bg-sky-100 text-sky-800";
       if (tier === "고가") return "bg-amber-100 text-amber-800";
+      if (tier === "웹추천") return "bg-teal-100 text-teal-800";
       return "bg-purple-100 text-purple-800";
     }
 
     function renderControls() {
-      // 취향 버튼
       el.flavorButtons.innerHTML = FLAVOR_OPTIONS.map((opt) => {
         const active = state.flavor === opt.key;
         return `<button type="button" data-flavor="${opt.key}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition border ${
@@ -340,7 +381,15 @@
         }">${opt.label}</button>`;
       }).join("");
 
-      // 예산 버튼
+      el.recommendButtons.innerHTML = RECOMMEND_OPTIONS.map((opt) => {
+        const active = state.flavor === opt.key;
+        return `<button type="button" data-flavor="${opt.key}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition border ${
+          active
+            ? "bg-[#0f766e] text-white border-[#0f766e] shadow-xs"
+            : "bg-teal-50/60 text-teal-900 border-teal-200 hover:border-teal-500"
+        }">${opt.label}</button>`;
+      }).join("");
+
       el.budgetButtons.innerHTML = BUDGET_PRESETS.map((preset) => {
         const active = state.maxBudget === preset.value;
         return `<button type="button" data-budget="${preset.value}" class="px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
@@ -355,7 +404,6 @@
         ? "전체 (제한 없음)"
         : `${formatWon(state.maxBudget)} 이하`;
 
-      // 사이즈 버튼
       el.sizeButtons.innerHTML = SIZE_OPTIONS.map((sz) => {
         const active = state.size === sz;
         return `<button type="button" data-size="${sz}" class="px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
@@ -367,7 +415,6 @@
 
       el.sortSelect.value = state.sort;
 
-      // 매장가 / 배달가 토글
       if (state.deliveryMode) {
         el.modeDeliveryBtn.className = "px-3 py-1.5 rounded-full text-xs font-bold transition bg-[#FFC600] text-[#004d28]";
         el.modeStoreBtn.className = "px-3 py-1.5 rounded-full text-xs font-bold transition text-emerald-100 hover:text-white";
@@ -410,16 +457,18 @@
         if (item.setPrice > 0) priceParts.push(`세트 +${formatWon(item.setPrice)}`);
         if (deliveryExtra > 0) priceParts.push(`배달 +${formatWon(deliveryExtra)}`);
 
+        const badgeColor = item.group === "recommend" ? "bg-[#0f766e]" : "bg-[#006233]";
+
         return `
           <article class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
-            <!-- 카드 헤더 -->
             <div class="p-4 bg-gradient-to-r from-emerald-50/80 to-white border-b border-slate-100 flex items-start justify-between gap-2">
               <div class="space-y-1.5">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#006233] text-white">${item.flavor}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeColor} text-white">${item.flavor}</span>
                   <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${getTierStyle(item.tier)}">${item.tier}</span>
                 </div>
                 <h3 class="text-base font-extrabold text-slate-900">${item.menu} <span class="text-sm font-bold text-[#007a33]">(${item.size})</span></h3>
+                ${item.note ? `<p class="text-[11px] text-slate-500 font-medium">${item.note}</p>` : ""}
               </div>
               <div class="text-right shrink-0">
                 <p class="text-lg font-extrabold text-[#006233]">${formatWon(total)}</p>
@@ -427,7 +476,6 @@
               </div>
             </div>
 
-            <!-- 매장 주문 순서 -->
             <div class="p-4 space-y-2.5 text-sm flex-1">
               <div class="flex items-start gap-2.5">
                 <span class="step-badge bg-[#006233] text-white">1</span>
@@ -459,7 +507,6 @@
               </div>
             </div>
 
-            <!-- 하단 액션 -->
             <div class="px-4 py-3 bg-slate-50 border-t border-slate-100 flex gap-2">
               <button type="button" data-action="copy" data-id="${item.id}" class="flex-1 py-2.5 px-3 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:border-[#006233] hover:text-[#006233] transition">
                 주문 멘트 복사
@@ -523,13 +570,31 @@
       renderCards();
     }
 
-    // 이벤트 리스너
-    el.flavorButtons.addEventListener("click", (e) => {
+    async function initApp() {
+      try {
+        const res = await fetch("./combos.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("combos.json fetch failed");
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          COMBOS = data;
+          el.dbBadge.textContent = "combos.json 연동";
+        }
+      } catch (e) {
+        COMBOS = FALLBACK_COMBOS;
+        el.dbBadge.textContent = "내장 DB";
+      }
+      render();
+    }
+
+    function handleFlavorClick(e) {
       const btn = e.target.closest("button[data-flavor]");
       if (!btn) return;
       state.flavor = btn.dataset.flavor;
       render();
-    });
+    }
+
+    el.flavorButtons.addEventListener("click", handleFlavorClick);
+    el.recommendButtons.addEventListener("click", handleFlavorClick);
 
     el.budgetButtons.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-budget]");
@@ -592,8 +657,9 @@
       if (item) copyText(buildOrderScript(item));
     });
 
-    // 초기 렌더링
+    // 초기 렌더링 후 combos.json 로드 시도
     render();
+    initApp();
   </script>
 </body>
 </html>
